@@ -374,13 +374,19 @@ $('#noteDelete').addEventListener('click', () => {
 });
 
 /* ---------- الرئيسية ---------- */
-const DUA_UNIQUE = new Set(DUAS.map((d) => `${d[0]}:${d[1]}-${d[2]}`)).size;
+/* دمج المديات المتداخلة: ٩٨ بطاقة تصنيف، ٨٦ مدى فريدًا، وبعد دمج كل مدى
+   محتوى في مدى أطول يبقى ٧٠ دعاءً في عرض «الكل» بلا تكرار ولا تداخل. */
+const DUA_RANGES = [...new Map(DUAS.map((d) => [`${d[0]}:${d[1]}-${d[2]}`, d])).values()];
+const DUA_MERGED = new Set(DUA_RANGES
+  .filter((d) => !DUA_RANGES.some((o) => o !== d && o[0] === d[0] && o[1] <= d[1] && d[2] <= o[2]))
+  .map((d) => `${d[0]}:${d[1]}-${d[2]}`));
+const DUA_UNIQUE = DUA_MERGED.size;
 const TOPIC_LINKS = TOPICS.reduce((n, t) => n + t[4].length, 0);
 const SECTIONS = [
   ['#/surahs', 'mushaf', 'المصحف', '١١٤ سورة بصفحة وجزء وحزب وربع وقراء'],
   ['#/tafsir/1/1', 'tafsir', 'التفسير', 'البغوي وابن كثير ومقارنة جنبًا إلى جنب'],
   ['#/hifz', 'hifz', 'الحفظ', 'تكرار متباعد FSRS وسلسلة أيام وإحصاء'],
-  ['#/duas', 'dua', 'أدعية القرآن', `${arNum(DUA_UNIQUE)} دعاءً فريدًا في ٨ تصنيفات (${arNum(DUAS.length)} بطاقة تصنيف)`],
+  ['#/duas', 'dua', 'أدعية القرآن', `${arNum(DUA_UNIQUE)} دعاءً مدمجًا بلا تداخل في ٨ تصنيفات (${arNum(DUAS.length)} بطاقة تصنيف)`],
   ['#/stories', 'stories', 'قصص القرآن', `${arNum(STORIES.length)} قصة بملخصات تعليمية ومواضعها`],
   ['#/lexicon', 'lexicon', 'المعجم', 'جذور ومشتقات ومواضع ومعاني غريبة'],
   ['#/mutashabihat', 'muta', 'المتشابهات', '٣٤٧ مجموعة وتدريب «أي موضع هذا؟»'],
@@ -442,7 +448,7 @@ async function viewHome() {
         </form>
         <div class="hero-stats" aria-label="أرقام التطبيق">
           <span><b>١١٤</b> سورة</span><span><b>٦٢٣٦</b> آية حرفيًا</span>
-          <span><b>١٠</b> أقسام</span><span><b>٨٦</b> دعاءً فريدًا</span><span><b>٦٠</b> موضوعًا</span>
+          <span><b>١٠</b> أقسام</span><span><b>${arNum(DUA_UNIQUE)}</b> دعاءً مدمجًا</span><span><b>٦٠</b> موضوعًا</span>
         </div>
       </div>
       ${orbitalScene()}
@@ -1394,10 +1400,10 @@ async function viewDuas(params) {
   const favOnly = params.get('fav') === '1';
   let list = DUAS.map((d, i) => ({ d, i }));
   if (cat) list = list.filter(({ d }) => d[3] === cat);
-  else if (!favOnly) { /* «الكل» بلا تكرار: الدعاء الواحد قد يصنف في أكثر من باب */
+  else if (!favOnly) { /* «الكل» بلا تكرار ولا تداخل: المديات المحتواة في أطول مدمجة */
     const seen = new Set();
     list = list.filter(({ d }) => { const k = `${d[0]}:${d[1]}-${d[2]}`;
-      if (seen.has(k)) return false; seen.add(k); return true; });
+      if (!DUA_MERGED.has(k) || seen.has(k)) return false; seen.add(k); return true; });
   }
   if (favOnly) list = list.filter(({ i }) => store.data.favDuas.includes(i));
   if (q) list = list.filter(({ d }) => normalize(d[4] + ' ' + d[5]).includes(q) ||
@@ -1405,16 +1411,16 @@ async function viewDuas(params) {
   const dayIdx = Math.floor(Date.now() / 864e5) % DUAS.length;
   const day = DUAS[dayIdx];
   app.innerHTML = `<h1>أدعية القرآن</h1>
-    <p class="muted">${arNum(DUA_UNIQUE)} دعاءً فريدًا استخرجنا مرشحاته آليًا من نص Tanzil نفسه ثم راجعناه
+    <p class="muted">${arNum(DUA_UNIQUE)} دعاءً بعد دمج المديات المتداخلة استخرجنا مرشحاته آليًا من نص Tanzil نفسه ثم راجعناه
       يدويًا آية آية وصنفناه تحريريًا في ${arNum(DUA_CATS.length)} تصنيفات (${arNum(DUAS.length)} بطاقة
-      تصنيف؛ الدعاء الواحد قد يظهر في أكثر من تصنيف، وعرض «الكل» بلا تكرار) — لا مصدر خارجي،
+      تصنيف و٨٦ مدى قبل الدمج؛ الدعاء الواحد قد يظهر في أكثر من تصنيف وبمدى أقصر داخل تصنيفه، وعرض «الكل» بلا تكرار ولا تداخل) — لا مصدر خارجي،
       والنص يعرض حرفيًا من المصحف بسياقه الكامل.</p>
     <article class="card dua-day"><div class="spread"><h2 style="margin:0">دعاء اليوم</h2>
       <span class="chip gold">${esc(refLabel(day[0], day[1], day[2]))}</span></div>
       <p class="quran-text">${rangeText(day[0], day[1], day[2])}</p>
       <p class="muted small">${esc(day[4])} — ${esc(day[5])}</p></article>
     <div class="row" role="group" aria-label="تصنيفات الأدعية">
-      <a class="chip ${!cat && !favOnly ? 'gold' : ''}" style="padding:.5rem 1rem" href="#/duas">الكل (${arNum(DUA_UNIQUE)} فريدًا)</a>
+      <a class="chip ${!cat && !favOnly ? 'gold' : ''}" style="padding:.5rem 1rem" href="#/duas">الكل (${arNum(DUA_UNIQUE)} مدمجًا بلا تداخل)</a>
       ${DUA_CATS.map(([id, name]) => `<a class="chip ${cat === id ? 'gold' : ''}" style="padding:.5rem 1rem"
         href="#/duas?cat=${id}">${name} (${arNum(DUAS.filter((d) => d[3] === id).length)})</a>`).join('')}
       <a class="chip ${favOnly ? 'gold' : ''}" style="padding:.5rem 1rem" href="#/duas?fav=1">مفضلتي (${arNum(store.data.favDuas.length)})</a>
@@ -1636,7 +1642,7 @@ async function viewQiraat(params) {
       وهنا بطاقات القراء السبعة ورواتهم الأربعة عشر و${arNum(QIRAAT_VARIANTS.length)} موضع فرق
       جمعناه يدويًا، ولكل فرق مصدره وحالة مراجعته في بطاقته. <b>بعض الفروق منسوبة
       لقراء خارج السبعة</b> (يعقوب وأبو جعفر وخلف ورويس من العشرة) ويُعلن ذلك في
-      كل بطاقة. <b>لا ندعي سبع قراءات كاملة</b> ولا مصحفًا بكل رواية،
+      كل بطاقة. <b>قوائم النسبة مختصرة تعليمية لا حاصرة</b> لكل القراء العشرة ورواتهم، فغياب اسم من قائمة لا يعني أنه لا يقرأ بذلك الوجه. <b>لا ندعي سبع قراءات كاملة</b> ولا مصحفًا بكل رواية،
       وغياب فرق لآية يعني أنه غير مسجل في قائمتنا المختارة لا أنه لا فرق فيها.</p>
     <h2>القراء السبعة ورواتهم</h2>
     <div class="grid grid-sections">${readerList.map(([name, narrators, city, death, def]) => `
@@ -1759,9 +1765,11 @@ async function viewExplore(params) {
   const [ds, da] = ayahOfDay();
   app.innerHTML = `<h1>الاستكشاف</h1>
     <p class="muted">${arNum(TOPICS.length)} موضوعًا تحريريًا و${arNum(links)} ربط آية–موضوع
-      (هدف المواصفة ٢٠٠٠ ربط؛ نواة راجعناها يدويًا ثم توسعة بعلامات لفظية صريحة من
-      نص المصحف نفسه بحد ٥٠ آية للموضوع، ودقة عينة عشوائية ١٠٠ ربط موثقة في
-      تقرير الإصلاح — اجتهاد تنظيمي لا تصنيف شرعي ملزم)، وشبكة علاقات لكل آية،
+      (نواة راجعناها يدويًا ثم توسعة بعلامات لفظية صريحة من نص المصحف نفسه بحد
+      ٥٠ آية للموضوع، شُدّدت علاماتها بحذف المشترك اللفظي بمعنى آخر والذكر العارض؛
+      وعينة عشوائية جديدة ١٠٠ ربط ببذرة موثقة قرأناها آية آية: ٩٥ واضحة الدلالة
+      و٥ حدّية وصفر مضللة — اجتهاد تنظيمي لا تصنيف شرعي ملزم، ولا ندعي مراجعة
+      يدوية لكل ربط)، وشبكة علاقات لكل آية,
       ومسارات قراءة موضوعية، وآية اليوم.</p>
     <article class="card ayah-day"><div class="spread"><h2 style="margin:0">آية اليوم</h2>
       <span class="chip gold">سورة ${esc(verseRef(ds, da))}</span></div>
@@ -1912,8 +1920,8 @@ async function viewSources() {
       <p class="lic">Amiri وTajawal برخصة SIL Open Font License 1.1، ملفا الرخصة مع الخطوط في <span dir="ltr">fonts/</span>.</p></article>
     <article class="card source-card"><h3>مادة موجة القرآن التحريرية (من إعدادنا)</h3>
       <p class="lic">مادة تعليمية مبسطة ليست مرجعًا شرعيًا، ولم تراجعها جهة شرعية متخصصة بعد.</p>
-      <p>أدعية القرآن (${arNum(DUA_UNIQUE)} دعاءً فريدًا في ${arNum(DUAS.length)} بطاقة تصنيف عبر
-        ٨ تصنيفات، وعرض «الكل» بلا تكرار): استخراج مرشحات آلي من نص Tanzil نفسه ثم مراجعة يدوية
+      <p>أدعية القرآن (${arNum(DUA_UNIQUE)} دعاءً بعد دمج المديات المتداخلة، من ٨٦ مدى في ${arNum(DUAS.length)} بطاقة تصنيف عبر
+        ٨ تصنيفات، وعرض «الكل» بلا تكرار ولا تداخل): استخراج مرشحات آلي من نص Tanzil نفسه ثم مراجعة يدوية
         وتصنيف تحريري — لا مصدر خارجي. قصص القرآن (${arNum(STORIES.length)} قصة مكتملة من هدف ٤٩):
         ملخصات مكتوبة من جديد عندنا ومراجعة مقابل آياتها، بلا صور أنبياء أو ملائكة أو صحابة.
         التجويد (${arNum(TAJWEED.length)} درسًا، أمثلته الـ٤٢ مفحوصة آليًا بوجود اللفظ المقتبس
@@ -1923,7 +1931,7 @@ async function viewSources() {
         من كتب التراث (الشاطبية وشراحها والنشر لابن الجزري)، لكل فرق مصدره وحالة مراجعته
         في بطاقته، وبعضها لقراء خارج السبعة معلنًا، ولم يراجعه متخصص قراءات بعد،
         ولا ندعي سبع قراءات كاملة. الاستكشاف: ${arNum(TOPICS.length)} موضوعًا و${arNum(TOPIC_LINKS)}
-        ربط آية–موضوع (نواة يدوية وتوسعة بعلامات لفظية من النص نفسه، عينة ١٠٠ موثقة). معاني أوسع لكل كلمة غير متاحة:
+        ربط آية–موضوع (نواة يدوية وتوسعة بعلامات لفظية مشددة من النص نفسه؛ عينة عشوائية ١٠٠ ربط ببذرة ١٣٥٧٩: ٩٥ واضحة و٥ حدّية وصفر مضللة). معاني أوسع لكل كلمة غير متاحة:
         لا مصدر مرخّص موثق عندنا، فبقي غريب Quranpedia بتغطيته المعلنة.
         بيانات الصفحات والأجزاء والأحزاب والأرباع وترتيب النزول من ملف بيانات Tanzil (CC BY).</p></article>
     <article class="card source-card"><h3>المتشابهات والبحث</h3>
