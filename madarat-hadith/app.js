@@ -243,7 +243,7 @@ async function viewNarrators(params){
   const total = list.length;
   list = list.slice(0, 100);
   app.innerHTML = `<h1>الرواة</h1>
-  <p class="muted">معجم ${num((await meta()).taqrib_unique)} راويًا بتراجم تقريب التهذيب؛ المذكورون فعلًا في أسانيد الستة هنا ${num(total)}${q?' مطابقًا للبحث':''}.</p>
+  <p class="muted">معجم تراجم تقريب التهذيب ${num((await meta()).taqrib_unique)} رقم تقريب فريدًا؛ والمذكورون فعلًا في أسانيد الستة ${num(total)} معرف راوٍ${q?' مطابقًا للبحث':''}.</p>
   <form id="narr-form" class="row" role="search">
     <input type="search" id="narr-q" value="${esc(q)}" placeholder="اسم راوٍ أو كنيته…" aria-label="بحث في الرواة" style="flex:1;min-width:220px">
     <button class="btn primary" type="submit">بحث</button>
@@ -448,8 +448,8 @@ async function viewSources(){
   <section class="card"><h2>الأحكام على الأحاديث</h2>
   <p>المتاح بعد استبعاد غير المرخّص: <strong>${num(m.gradings_kept)} حكمًا للترمذي في جامعه فقط</strong>،
   كلام مؤلف متقدم منسوبًا لقائله لا بصوت التطبيق، و<strong>صفر لبقية الكتب الخمسة</strong>.
-  المستبعد رخصةً ولم يدخل البناء: أحكام <span dir="ltr">external-db</span> (${num(m.gradings_excluded.gradings_excluded_external_db||0)} في ملفات الكتب الستة)،
-  وأحكام <span dir="ltr">albani-works</span> (${num(m.gradings_excluded.gradings_excluded_albani_works||0)})،
+  المستبعد رخصةً ولم يدخل البناء: أحكام <span dir="ltr">external-db</span> (${num(m.gradings_excluded['gradings_excluded_external-db']||0)} في ملفات الكتب الستة)،
+  وأحكام <span dir="ltr">albani-works</span> (${num(m.gradings_excluded['gradings_excluded_albani-works']||0)})،
   وأحكام الألباني الحديثة في طبعتي أبي داود وابن ماجه (${num(m.gradings_excluded.gradings_excluded_modern_albani||0)}) لعدم ثبوت أساس رخصة لها،
   والشروح ومجلد <span dir="ltr">external/</span> كليًا.</p></section>
   <section class="card"><h2>تنبيه</h2>
