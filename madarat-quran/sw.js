@@ -2,9 +2,9 @@
    التخزين المسبق عند أول تحميل: الهيكل + نواة القراءة/البحث/المتشابهات فقط.
    الثقيل كسول فعلًا عند الطلب: ملف QAC الأصلي، معاني الكلمات، وملف سورة
    واحدة من التفسير النشط — وتُخزَّن بعد أول جلب لتعمل أوفلاين بعدها. */
-const VERSION = 'madarat-quran-v2';
+const VERSION = 'madarat-quran-v3';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css', './app.js', './content.js', './manifest.webmanifest',
   './icons/icon.svg', './vendor/ts-fsrs/index.mjs', './vendor/ts-fsrs/constants-BFd8TK4z.mjs',
   './vendor/ts-fsrs/error.mjs', './vendor/ts-fsrs/fsrs-6-CsW_0HyY.mjs',
   './vendor/ts-fsrs/middlewares-BTDACQpv.mjs', './vendor/ts-fsrs/schema-BcQtDzN0.mjs',
@@ -21,7 +21,7 @@ const SHELL = [
 ];
 const CORE_DATA = [
   './data/quran.json.gz.b64', './data/mutashabihat.json.gz.b64',
-  './data/search-index.json.gz.b64', './data/provenance.json.gz.b64',
+  './data/search-index.json.gz.b64', './data/provenance.json.gz.b64', './data/meta-extra.json.gz.b64',
 ];
 
 self.addEventListener('install', (event) => {

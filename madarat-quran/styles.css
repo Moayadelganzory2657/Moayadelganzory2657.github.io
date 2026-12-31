@@ -240,3 +240,104 @@ mark{background:var(--mark);color:var(--mark-text);border-radius:4px;padding:0 .
 }
 
 [hidden]{display:none!important}
+
+/* ===== موجة القرآن: مشهد مداري حي + أقسام جديدة + كثافة سطح مكتب ===== */
+.ico-svg{width:26px;height:26px}
+.nav-ico{display:inline-flex}.nav-ico svg{width:22px;height:22px}
+.section-card .ico{color:var(--emerald);display:block;line-height:1}
+.section-card .ico .ico-svg{width:30px;height:30px}
+.view-enter{animation:viewIn .32s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.hero-orbital{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:center}
+.hero-stats{display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:1rem;color:var(--muted)}
+.hero-stats b{color:var(--emerald);font-size:1.25rem}
+.orbital{position:relative;overflow:clip;width:min(430px,100%);aspect-ratio:1;margin-inline:auto;container-type:inline-size}
+.orbital-rings{position:absolute;inset:0;width:100%;height:100%}
+.orbital-spin{position:absolute;inset:0;animation:orbitSpin 90s linear infinite}
+.orbital-spin.slow{animation-duration:120s}
+.orbital:hover .orbital-spin,.orbital:focus-within .orbital-spin{animation-play-state:paused}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+@keyframes orbitCounter{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(-360deg)}}
+.orbital-verse .orbit-node a{animation-duration:120s}
+.orbital:hover .orbit-node a,.orbital:focus-within .orbit-node a{animation-play-state:paused}
+.orbit-node{position:absolute;top:50%;left:50%;width:0;height:0;
+  transform:rotate(var(--a)) translateX(calc(var(--r) * 0.5cqw)) rotate(calc(-1 * var(--a)))}
+.orbit-node a{position:absolute;left:0;top:0;transform:translate(-50%,-50%);
+  animation:orbitCounter 90s linear infinite;display:flex;flex-direction:column;
+  align-items:center;gap:.1rem;min-width:52px;min-height:52px;justify-content:center;
+  background:var(--surface);border:1.5px solid var(--gold);border-radius:50%;width:min(64px,17cqw);height:min(64px,17cqw);
+  color:var(--emerald);box-shadow:var(--shadow);text-align:center;padding:.2rem}
+.orbit-node a:hover{text-decoration:none;border-color:var(--emerald);background:var(--ayah-hl)}
+.orbit-ico .ico-svg{width:22px;height:22px}
+.orbit-label{font-size:.66rem;font-weight:700;color:var(--text);line-height:1.15}
+.orbital-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(104px,26cqw);height:min(104px,26cqw);border-radius:50%;background:var(--emerald);color:var(--emerald-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;
+  box-shadow:0 6px 26px rgba(14,107,79,.35);text-align:center}
+.orbital-core:hover{text-decoration:none}
+.orbital-core .ico-svg{width:30px;height:30px}
+.orbital-core b{font-size:1.05rem;line-height:1.2}
+.orbital-core span{font-size:.75rem;opacity:.9}
+.orbital-verse{margin-block:1rem}
+.home-cols{display:grid;gap:1rem;margin-top:1rem}
+.ayah-day .quran-text,.dua-day .quran-text{font-size:1.5rem}
+.grid-sections{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.seg button{min-height:48px;padding:.5rem 1rem;border:0;background:var(--surface);color:var(--text);
+  font-family:inherit;font-size:1rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--emerald);color:var(--emerald-ink);font-weight:700}
+.jump-form{margin-top:1rem}
+.read-live{position:sticky;top:61px;z-index:15;background:var(--surface2);border:1px solid var(--border);
+  border-radius:999px;padding:.3rem 1rem;text-align:center;font-size:.92rem;color:var(--muted);margin-bottom:.6rem}
+.word{border-radius:6px;padding:0 .08em;cursor:pointer}
+.word:hover,.word:focus-visible{background:var(--mark);color:var(--mark-text)}
+.word-hit{background:var(--mark);color:var(--mark-text)}
+.compare-grid{display:grid;gap:1rem;margin:1rem 0}
+.deriv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem;margin:.8rem 0}
+.deriv{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem .9rem;color:var(--text)}
+.deriv:hover{border-color:var(--gold);text-decoration:none}
+.deriv b{font-family:var(--font-quran);font-size:1.3rem;display:block}
+.deriv span{color:var(--muted);font-size:.85rem}
+.dua-grid{display:grid;gap:1rem}
+.dua-card .quran-text{font-size:1.45rem}
+.dua-focus{text-align:center;padding:2rem .5rem;max-width:640px;margin-inline:auto}
+.dua-focus-text{font-size:2rem;line-height:2.2}
+.counter{margin:1.4rem auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:170px;height:170px;border-radius:50%;border:2px solid var(--gold);background:var(--surface);
+  color:var(--text);font-family:inherit;cursor:pointer;box-shadow:var(--shadow)}
+.counter b{font-size:2.6rem;color:var(--emerald);line-height:1.1}
+.counter span{font-size:.78rem;color:var(--muted);padding-inline:1rem}
+.story-timeline,.lesson-list{display:grid;gap:.7rem;margin-top:1rem}
+.story-card,.lesson-card{display:flex;gap:1rem;align-items:flex-start;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;color:var(--text)}
+.story-card:hover,.lesson-card:hover{border-color:var(--gold);text-decoration:none}
+.story-num{flex:none;width:44px;height:44px;border:1.5px solid var(--gold);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-text)}
+.story-sum{display:block;color:var(--muted);font-size:.93rem;margin-top:.25rem;line-height:1.6}
+.progress-track{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:1rem 0}
+.progress-track span{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--gold));border-radius:999px}
+.variant-box{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:.9rem 1.1rem}
+.variant-box .quran-text{font-size:1.6rem;margin:.4rem 0 0}
+.juz-map{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem;margin:.8rem 0}
+.juz-cell{aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface);color:var(--muted);font-weight:700}
+.juz-cell.part{background:var(--ayah-hl);color:var(--emerald);border-color:var(--emerald)}
+.juz-cell.full{background:var(--gold);color:#1C2A24;border-color:var(--gold)}
+@media (min-width:900px){
+  .app{max-width:1180px;margin-inline-start:calc(210px + max(0px,(100vw - 210px - 1180px)/2))}
+  .hero-orbital{grid-template-columns:1.05fr .95fr;padding:2.2rem}
+  .home-cols{grid-template-columns:1.15fr .85fr}
+  .dua-grid{grid-template-columns:1fr 1fr}
+  .compare-grid{grid-template-columns:1fr 1fr}
+  .story-timeline{grid-template-columns:1fr 1fr}
+  .lesson-list{grid-template-columns:1fr 1fr}
+  .mushaf,.review-card,.sticky-ayah{max-width:var(--read-width);margin-inline:auto}
+  .read-head,.toolbar{max-width:calc(var(--read-width) + 2rem);margin-inline:auto}
+}
+@media (max-width:560px){
+  .juz-map{grid-template-columns:repeat(6,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .orbital-spin,.orbit-node a{animation:none}
+  .view-enter{animation:none}
+}

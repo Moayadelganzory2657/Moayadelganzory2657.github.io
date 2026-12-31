@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مدارات القرآن — مصحف وتفسير ومعجم وحفظ</title>
-<meta name="description" content="مدارات القرآن: تطبيق ويب تعليمي مجاني لقراءة المصحف والتفسير والمعجم والمتشابهات والحفظ بالتكرار المتباعد، يعمل دون اتصال بعد أول تحميل، وبياناتك على جهازك.">
+<title>مدارات القرآن — مصحف وتفسير وحفظ وأدعية وقصص وتجويد وقراءات واستكشاف</title>
+<meta name="description" content="مدارات القرآن: تطبيق ويب تعليمي مجاني بأقسام عشرة حول النص — مصحف وتفسير وحفظ وأدعية وقصص ومعجم ومتشابهات وتجويد وقراءات واستكشاف — يعمل دون اتصال بعد أول تحميل، وبياناتك على جهازك.">
 <meta name="theme-color" content="#0E6B4F">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -51,14 +51,20 @@
 </header>
 
 <nav class="sidenav" aria-label="أقسام التطبيق">
-  <a href="#/" data-nav="home"><span class="nav-ico" aria-hidden="true">◉</span>الرئيسية</a>
-  <a href="#/surahs" data-nav="surahs"><span class="nav-ico" aria-hidden="true">☰</span>المصحف</a>
-  <a href="#/search" data-nav="search"><span class="nav-ico" aria-hidden="true">⌕</span>البحث</a>
-  <a href="#/lexicon" data-nav="lexicon"><span class="nav-ico" aria-hidden="true">ج</span>المعجم</a>
-  <a href="#/mutashabihat" data-nav="mutashabihat"><span class="nav-ico" aria-hidden="true">≋</span>المتشابهات</a>
-  <a href="#/hifz" data-nav="hifz"><span class="nav-ico" aria-hidden="true">↻</span>الحفظ</a>
-  <a href="#/marks" data-nav="marks"><span class="nav-ico" aria-hidden="true">⚑</span>علاماتي</a>
-  <a href="#/sources" data-nav="sources"><span class="nav-ico" aria-hidden="true">§</span>المصادر</a>
+  <a href="#/" data-nav="home"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-24 12 12)"/><circle cx="20.4" cy="8.2" r="1.5" fill="currentColor" stroke="none"/></svg></span>الرئيسية</a>
+  <a href="#/surahs" data-nav="surahs"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5C10 3.8 7 3.4 4 4.2v14c3-.8 6-.4 8 1.3 2-1.7 5-2.1 8-1.3v-14c-3-.8-6-.4-8 1.3z"/><path d="M12 5.5v14"/></svg></span>المصحف</a>
+  <a href="#/tafsir/1/1" data-nav="surahs"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6c4 3.4 8 3.4 12 0M6 18c4-3.4 8-3.4 12 0"/></svg></span>التفسير</a>
+  <a href="#/hifz" data-nav="hifz"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.8v4h-4"/><circle cx="12" cy="12" r="2.4"/></svg></span>الحفظ</a>
+  <a href="#/duas" data-nav="duas"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5c-4.8-2.2-7.5-5-7.5-9V5.2L12 3l7.5 2.2v6.3c0 4-2.7 6.8-7.5 9z"/><circle cx="12" cy="11" r="3"/></svg></span>أدعية القرآن</a>
+  <a href="#/stories" data-nav="stories"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8.5 7.5h7M8.5 11h5"/></svg></span>قصص القرآن</a>
+  <a href="#/lexicon" data-nav="lexicon"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="4.6" r="1.7"/><circle cx="19" cy="16.5" r="1.7"/><circle cx="5" cy="16.5" r="1.7"/><path d="M12 7.3v2.1M16.8 15l-2.2-1.2M7.2 15l2.2-1.2"/></svg></span>المعجم</a>
+  <a href="#/mutashabihat" data-nav="mutashabihat"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c3-2.4 5.3-2.4 8 0s5 2.4 8 0"/><path d="M4 12c3-2.4 5.3-2.4 8 0s5 2.4 8 0"/><path d="M4 17c3-2.4 5.3-2.4 8 0s5 2.4 8 0"/></svg></span>المتشابهات</a>
+  <a href="#/tajweed" data-nav="tajweed"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg></span>التجويد</a>
+  <a href="#/qiraat" data-nav="qiraat"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="4.5"/><circle cx="17" cy="12" r="4.5"/></svg></span>القراءات</a>
+  <a href="#/explore" data-nav="explore"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>الاستكشاف</a>
+  <a href="#/search" data-nav="search"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span>البحث</a>
+  <a href="#/marks" data-nav="marks"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h11l-2.5 4L17 12H6"/></svg></span>علاماتي</a>
+  <a href="#/sources" data-nav="sources"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-2.5 6a4.2 4.2 0 0 0 5 0zM19 7l-2.5 6a4.2 4.2 0 0 0 5 0zM8 21h8"/></svg></span>المصادر</a>
 </nav>
 
 <main id="app" class="app" tabindex="-1" aria-live="polite">
@@ -69,11 +75,11 @@
 </main>
 
 <nav class="bottomnav" aria-label="التنقل الرئيسي">
-  <a href="#/" data-nav="home"><span class="nav-ico" aria-hidden="true">◉</span>الرئيسية</a>
-  <a href="#/surahs" data-nav="surahs"><span class="nav-ico" aria-hidden="true">☰</span>المصحف</a>
-  <a href="#/search" data-nav="search"><span class="nav-ico" aria-hidden="true">⌕</span>البحث</a>
-  <a href="#/hifz" data-nav="hifz"><span class="nav-ico" aria-hidden="true">↻</span>الحفظ</a>
-  <a href="#/marks" data-nav="marks"><span class="nav-ico" aria-hidden="true">⚑</span>علاماتي</a>
+  <a href="#/" data-nav="home"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-24 12 12)"/><circle cx="20.4" cy="8.2" r="1.5" fill="currentColor" stroke="none"/></svg></span>الرئيسية</a>
+  <a href="#/surahs" data-nav="surahs"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5C10 3.8 7 3.4 4 4.2v14c3-.8 6-.4 8 1.3 2-1.7 5-2.1 8-1.3v-14c-3-.8-6-.4-8 1.3z"/><path d="M12 5.5v14"/></svg></span>المصحف</a>
+  <a href="#/explore" data-nav="explore"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>الاستكشاف</a>
+  <a href="#/hifz" data-nav="hifz"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.8v4h-4"/><circle cx="12" cy="12" r="2.4"/></svg></span>الحفظ</a>
+  <a href="#/marks" data-nav="marks"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h11l-2.5 4L17 12H6"/></svg></span>علاماتي</a>
 </nav>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
