@@ -159,7 +159,7 @@ async function loadSearchIdx() {
     if (typeof raw.ayahs[0] === 'string') {
       await loadQuran();
       const order = DB.quran ? DB.quran.ayahs : [];
-      raw.ayahs.forEach((t, gi) => { const v = order[gi]; if (v) put(v.s, v.a, t); });
+      raw.ayahs.forEach((t, gi) => { const v = order[gi]; if (v && t) texts.set(key(v.s, v.a), t); }); /* مطبَّع أصلًا في الملف */
     } else for (const v of raw.ayahs) put(v.s, v.a, v.text ?? v.normalized ?? v.n ?? v.simple);
   }
   if (raw.verses && typeof raw.verses === 'object')
@@ -374,23 +374,26 @@ $('#noteDelete').addEventListener('click', () => {
 });
 
 /* ---------- الرئيسية ---------- */
+const DUA_UNIQUE = new Set(DUAS.map((d) => `${d[0]}:${d[1]}-${d[2]}`)).size;
+const TOPIC_LINKS = TOPICS.reduce((n, t) => n + t[4].length, 0);
 const SECTIONS = [
   ['#/surahs', 'mushaf', 'المصحف', '١١٤ سورة بصفحة وجزء وحزب وربع وقراء'],
   ['#/tafsir/1/1', 'tafsir', 'التفسير', 'البغوي وابن كثير ومقارنة جنبًا إلى جنب'],
   ['#/hifz', 'hifz', 'الحفظ', 'تكرار متباعد FSRS وسلسلة أيام وإحصاء'],
-  ['#/duas', 'dua', 'أدعية القرآن', '٩٨ دعاءً مراجعًا في ٨ تصنيفات'],
-  ['#/stories', 'stories', 'قصص القرآن', '٢٤ قصة بملخصات تعليمية ومواضعها'],
+  ['#/duas', 'dua', 'أدعية القرآن', `${arNum(DUA_UNIQUE)} دعاءً فريدًا في ٨ تصنيفات (${arNum(DUAS.length)} بطاقة تصنيف)`],
+  ['#/stories', 'stories', 'قصص القرآن', `${arNum(STORIES.length)} قصة بملخصات تعليمية ومواضعها`],
   ['#/lexicon', 'lexicon', 'المعجم', 'جذور ومشتقات ومواضع ومعاني غريبة'],
   ['#/mutashabihat', 'muta', 'المتشابهات', '٣٤٧ مجموعة وتدريب «أي موضع هذا؟»'],
   ['#/tajweed', 'tajweed', 'التجويد', '١٤ درسًا بأمثلة موثقة وتدريبات'],
-  ['#/qiraat', 'qiraat', 'القراءات', '٧ قراء و٦٦ فرقًا موثق المصدر'],
-  ['#/explore', 'explore', 'الاستكشاف', '٦٠ موضوعًا وشبكة علاقات كل آية'],
+  ['#/qiraat', 'qiraat', 'القراءات', `٧ قراء و${arNum(QIRAAT_VARIANTS.length)} فرقًا بمصدر وحالة مراجعة لكل فرق`],
+  ['#/explore', 'explore', 'الاستكشاف', `${arNum(TOPICS.length)} موضوعًا و${arNum(TOPIC_LINKS)} ربطًا وشبكة علاقات كل آية`],
 ];
-/* المشهد المداري الحي: الأقسام العشرة عقدًا على ثلاثة مدارات حول مركز المصحف،
+/* المشهد المداري الحي: المصحف في المركز وحده (لا عقدة مكررة له) والأقسام
+   التسعة الباقية عقدًا على مدارين حوله،
    دوران بطيء وقور بـCSS transform فقط (لا إعادة تخطيط)، يتوقف عند تقليل
    الحركة وعند التمرير فوقه أو تركيزه، والعقد روابط حقيقية بلوحة المفاتيح. */
 function orbitalScene() {
-  const rings = [SECTIONS.slice(0, 5), SECTIONS.slice(5, 10)];
+  const rings = [SECTIONS.slice(1, 6), SECTIONS.slice(6, 10)];
   const radii = [50, 82]; // نسبة من نصف قطر المشهد
   const nodes = rings.map((ring, ri) => ring.map(([href, ico, name], i) => {
     const ang = (360 / ring.length) * i + ri * 36 - 90;
@@ -398,7 +401,7 @@ function orbitalScene() {
       <a href="${href}" aria-label="قسم ${name}"><span class="orbit-ico">${icon(ico)}</span>
       <span class="orbit-label">${name}</span></a></span>`;
   }).join('')).join('');
-  return `<div class="orbital" role="navigation" aria-label="أقسام مدارات القرآن العشرة على مدارات حول المصحف">
+  return `<div class="orbital" role="navigation" aria-label="أقسام مدارات القرآن التسعة على مدارين حول المصحف في المركز">
     <svg class="orbital-rings" viewBox="0 0 200 200" aria-hidden="true">
       <g fill="none" stroke="var(--gold)" stroke-width=".7">
         <circle cx="100" cy="100" r="50" opacity=".5"/><circle cx="100" cy="100" r="82" opacity=".35"/>
@@ -439,7 +442,7 @@ async function viewHome() {
         </form>
         <div class="hero-stats" aria-label="أرقام التطبيق">
           <span><b>١١٤</b> سورة</span><span><b>٦٢٣٦</b> آية حرفيًا</span>
-          <span><b>١٠</b> أقسام</span><span><b>٩٨</b> دعاءً</span><span><b>٦٠</b> موضوعًا</span>
+          <span><b>١٠</b> أقسام</span><span><b>٨٦</b> دعاءً فريدًا</span><span><b>٦٠</b> موضوعًا</span>
         </div>
       </div>
       ${orbitalScene()}
@@ -1047,7 +1050,7 @@ async function viewSearch(params) {
         aria-label="البحث الموحد" autocomplete="off">
       <button class="btn primary" type="submit">بحث</button></form>
     <div id="searchResults">${q ? loadingHTML : `<p class="muted">بحث مطبَّع: يعمل دون تشكيل وبهمزات مختلفة (ا/إ/أ/آ) وبالتاء المربوطة والهاء.
-      النتائج مصنفة: سور، آيات، جذور، موضوعات، قصص، أدعية، دروس تجويد، قراءات.</p>`}</div>`;
+      النتائج مصنفة: سور، آيات، جذور، موضوعات، قصص، أدعية، دروس تجويد، قراء ورواة وفروق قراءات.</p>`}</div>`;
   $('#uniSearch').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = $('#uniQ').value.trim();
@@ -1055,8 +1058,10 @@ async function viewSearch(params) {
   });
   if (!q) return;
   const t0 = performance.now();
-  await loadQuran();
-  const [idx, words] = await Promise.all([loadSearchIdx(), loadWords()]);
+  /* البارد: المصحف والفهرس بالتوازي، وفهرس الجذور (ملف QAC الثقيل) لا يحبس
+     النتائج — يُلحق بقسمه عند وصوله. */
+  const [, idx] = await Promise.all([loadQuran(), loadSearchIdx()]);
+  const wordsPromise = loadWords();
   const out = $('#searchResults');
   if (!DB.quran) { out.innerHTML = noDataHTML('بيانات المصحف'); return; }
   const nq = normalize(q);
@@ -1083,15 +1088,7 @@ async function viewSearch(params) {
       <span class="ref">سورة ${esc(verseRef(v.s, v.a))}</span>
       <span class="snippet">${esc(snippet(v.s, v.a))}</span></a>`).join('') +
     (ayahHits.length > 50 ? `<p class="muted center">عُرضت أول ٥٠ آية؛ أضف كلمة لتضييق النتائج.</p>` : '');
-  if (words) {
-    const rootHits = [...words.roots.values()]
-      .filter((r) => normalize(r.root).replace(/\s/g, '') === nq.replace(/\s/g, '') ||
-                     normalize(r.root).includes(nq))
-      .sort((x, y) => y.count - x.count).slice(0, 20);
-    if (rootHits.length) html += `<h2>جذور (${arNum(rootHits.length)})</h2><div class="row">` +
-      rootHits.map((r) => `<a class="chip gold" href="#/lexicon?q=${encodeURIComponent(r.root)}"
-        style="padding:.45rem .9rem">${esc(r.root)} · ${arNum(r.count)} موضعًا</a>`).join('') + `</div>`;
-  }
+  html += `<div id="rootHits"></div>`;
   const topicHits = TOPICS.filter((t) => normalize(t[1] + ' ' + t[3]).includes(nq));
   if (topicHits.length) html += `<h2>موضوعات (${arNum(topicHits.length)})</h2>` + topicHits.map((t) =>
     `<a class="result" href="#/explore?topic=${t[0]}"><span class="ref">${esc(t[2])}</span>
@@ -1109,13 +1106,28 @@ async function viewSearch(params) {
   if (lessonHits.length) html += `<h2>دروس تجويد (${arNum(lessonHits.length)})</h2>` + lessonHits.map((l) =>
     `<a class="result" href="#/tajweed/${l[0]}"><span class="ref">تجويد</span>
      <span style="display:block"><b>${esc(l[1])}</b> — ${esc(l[2])}</span></a>`).join('');
+  const readerHits = QIRAAT_READERS.filter(([name, narrators, city, , def]) =>
+    normalize(name + ' ' + narrators + ' ' + city + ' ' + def).includes(nq));
+  if (readerHits.length) html += `<h2>قراء ورواة (${arNum(readerHits.length)})</h2>` + readerHits.map(([name, narrators, city, death, def]) =>
+    `<a class="result" href="#/qiraat?q=${encodeURIComponent(q)}"><span class="ref">قراءات</span>
+     <span style="display:block"><b>${esc(name)}</b> — راوياه: ${esc(narrators)} · ${esc(city)} · توفي ${esc(death)}<br>${esc(def)}</span></a>`).join('');
   const qiraatHits = QIRAAT_VARIANTS.filter((v) => normalize(v[2] + ' ' + v[6]).includes(nq)).slice(0, 20);
   if (qiraatHits.length) html += `<h2>فروق قراءات (${arNum(qiraatHits.length)})</h2>` + qiraatHits.map((v) =>
     `<a class="result" href="#/qiraat?verse=${v[0]}:${v[1]}"><span class="ref">سورة ${esc(verseRef(v[0], v[1]))} · ${esc(v[2])}</span>
      <span style="display:block">${esc(v[6])}</span></a>`).join('');
   const ms = Math.max(1, Math.round(performance.now() - t0));
   out.innerHTML = (html || `<div class="empty">لا نتائج لـ«${esc(q)}». جرّب كلمة واحدة دون تشكيل.</div>`) +
-    `<p class="muted small">بحث محلي على جهازك في ${arNum(ms)} مللي ثانية${idx ? ' بفهرس البحث المطبَّع' : ' (فهرس البحث لم يصل بعد؛ بُني التطبيع محليًا من النص الإملائي)'}.</p>`;
+    `<p class="muted small">بحث محلي على جهازك في ${arNum(ms)} مللي ثانية${idx ? ' بفهرس البحث المطبَّع' : ' (فهرس البحث لم يصل بعد؛ بُني التطبيع محليًا من النص الإملائي)'}، وقسم الجذور يُلحق عند اكتمال فهرس الصرف دون حبس النتائج.</p>`;
+  wordsPromise.then((words) => {
+    const slot = $('#rootHits'); if (!words || !slot) return;
+    const rootHits = [...words.roots.values()]
+      .filter((r) => normalize(r.root).replace(/\s/g, '') === nq.replace(/\s/g, '') ||
+                     normalize(r.root).includes(nq))
+      .sort((x, y) => y.count - x.count).slice(0, 20);
+    if (rootHits.length) slot.innerHTML = `<h2>جذور (${arNum(rootHits.length)})</h2><div class="row">` +
+      rootHits.map((r) => `<a class="chip gold" href="#/lexicon?q=${encodeURIComponent(r.root)}"
+        style="padding:.45rem .9rem">${esc(r.root)} · ${arNum(r.count)} موضعًا</a>`).join('') + `</div>`;
+  }).catch(() => {});
 }
 
 /* ---------- الحفظ FSRS (ts-fsrs 6.0.1 فعليًا، لا إعادة تنفيذ) ---------- */
@@ -1382,21 +1394,27 @@ async function viewDuas(params) {
   const favOnly = params.get('fav') === '1';
   let list = DUAS.map((d, i) => ({ d, i }));
   if (cat) list = list.filter(({ d }) => d[3] === cat);
+  else if (!favOnly) { /* «الكل» بلا تكرار: الدعاء الواحد قد يصنف في أكثر من باب */
+    const seen = new Set();
+    list = list.filter(({ d }) => { const k = `${d[0]}:${d[1]}-${d[2]}`;
+      if (seen.has(k)) return false; seen.add(k); return true; });
+  }
   if (favOnly) list = list.filter(({ i }) => store.data.favDuas.includes(i));
   if (q) list = list.filter(({ d }) => normalize(d[4] + ' ' + d[5]).includes(q) ||
     normalize(ayahOf(d[0], d[1])?.simple || '').includes(q));
   const dayIdx = Math.floor(Date.now() / 864e5) % DUAS.length;
   const day = DUAS[dayIdx];
   app.innerHTML = `<h1>أدعية القرآن</h1>
-    <p class="muted">${arNum(DUAS.length)} دعاءً استخرجنا مرشحاته آليًا من نص Tanzil نفسه ثم راجعناه
-      يدويًا آية آية وصنفناه تحريريًا في ${arNum(DUA_CATS.length)} تصنيفات — لا مصدر خارجي،
+    <p class="muted">${arNum(DUA_UNIQUE)} دعاءً فريدًا استخرجنا مرشحاته آليًا من نص Tanzil نفسه ثم راجعناه
+      يدويًا آية آية وصنفناه تحريريًا في ${arNum(DUA_CATS.length)} تصنيفات (${arNum(DUAS.length)} بطاقة
+      تصنيف؛ الدعاء الواحد قد يظهر في أكثر من تصنيف، وعرض «الكل» بلا تكرار) — لا مصدر خارجي،
       والنص يعرض حرفيًا من المصحف بسياقه الكامل.</p>
     <article class="card dua-day"><div class="spread"><h2 style="margin:0">دعاء اليوم</h2>
       <span class="chip gold">${esc(refLabel(day[0], day[1], day[2]))}</span></div>
       <p class="quran-text">${rangeText(day[0], day[1], day[2])}</p>
       <p class="muted small">${esc(day[4])} — ${esc(day[5])}</p></article>
     <div class="row" role="group" aria-label="تصنيفات الأدعية">
-      <a class="chip ${!cat && !favOnly ? 'gold' : ''}" style="padding:.5rem 1rem" href="#/duas">الكل (${arNum(DUAS.length)})</a>
+      <a class="chip ${!cat && !favOnly ? 'gold' : ''}" style="padding:.5rem 1rem" href="#/duas">الكل (${arNum(DUA_UNIQUE)} فريدًا)</a>
       ${DUA_CATS.map(([id, name]) => `<a class="chip ${cat === id ? 'gold' : ''}" style="padding:.5rem 1rem"
         href="#/duas?cat=${id}">${name} (${arNum(DUAS.filter((d) => d[3] === id).length)})</a>`).join('')}
       <a class="chip ${favOnly ? 'gold' : ''}" style="padding:.5rem 1rem" href="#/duas?fav=1">مفضلتي (${arNum(store.data.favDuas.length)})</a>
@@ -1608,29 +1626,34 @@ async function viewQiraat(params) {
   const verse = params.get('verse') || '';
   const q = normalize(params.get('q') || '');
   let list = QIRAAT_VARIANTS;
-  if (verse) list = list.filter((v) => `${v[0]}:${v[1]}` === verse);
+  if (verse) { const [vs, va] = verse.split(':').map(Number);
+    list = list.filter((v) => v[0] === vs && va >= v[1] && va <= (v[9] || v[1])); }
   if (q) list = list.filter((v) => normalize(v[2] + ' ' + v[5] + ' ' + v[6]).includes(q));
+  const readerList = q ? QIRAAT_READERS.filter(([name, narrators, city, , def]) =>
+    normalize(name + ' ' + narrators + ' ' + city + ' ' + def).includes(q)) : QIRAAT_READERS;
   app.innerHTML = `<h1>القراءات</h1>
     <p class="muted">قسم تعريفي مقارن: رواية <b>حفص عن عاصم</b> هي الأساس المعروض في المصحف من Tanzil،
       وهنا بطاقات القراء السبعة ورواتهم الأربعة عشر و${arNum(QIRAAT_VARIANTS.length)} موضع فرق
-      موثق المصدر جمعناه يدويًا. <b>لا ندعي سبع قراءات كاملة</b> ولا مصحفًا بكل رواية،
+      جمعناه يدويًا، ولكل فرق مصدره وحالة مراجعته في بطاقته. <b>بعض الفروق منسوبة
+      لقراء خارج السبعة</b> (يعقوب وأبو جعفر وخلف ورويس من العشرة) ويُعلن ذلك في
+      كل بطاقة. <b>لا ندعي سبع قراءات كاملة</b> ولا مصحفًا بكل رواية،
       وغياب فرق لآية يعني أنه غير مسجل في قائمتنا المختارة لا أنه لا فرق فيها.</p>
     <h2>القراء السبعة ورواتهم</h2>
-    <div class="grid grid-sections">${QIRAAT_READERS.map(([name, narrators, city, death, def]) => `
+    <div class="grid grid-sections">${readerList.map(([name, narrators, city, death, def]) => `
       <article class="section-card" style="cursor:default"><span class="ico">${icon('qiraat')}</span>
         <b>${esc(name)}</b><span>راوياه: ${esc(narrators)} · ${esc(city)} · توفي ${esc(death)}</span>
         <span style="margin-top:.4rem">${esc(def)}</span></article>`).join('')}</div>
     <h2>مواضع الفروق المختارة (${arNum(list.length)}${verse ? ` لآية ${esc(verse)}` : ''})</h2>
     <form class="searchbar" id="qiraatSearch" role="search">
       <input id="qiraatQ" type="search" value="${esc(params.get('q') || '')}"
-        placeholder="ابحث باسم قارئ أو نوع فرق أو كلمة…" aria-label="بحث فروق القراءات">
+        placeholder="ابحث باسم قارئ أو راوٍ (ورش، قالون…) أو نوع فرق أو كلمة…" aria-label="بحث فروق القراءات">
       <button class="btn" type="submit">بحث</button></form>
     ${verse && !list.length ? `<div class="empty">لا فرق مسجل لهذه الآية في قائمتنا المختارة (${arNum(QIRAAT_VARIANTS.length)} موضعًا) — هذا حدّ قائمتنا لا حكم على الآية.</div>` : ''}
     <div>${list.map((v) => `<article class="card qiraat-card">
-      <div class="spread"><b>${esc(refLabel(v[0], v[1], v[1]))}</b>
+      <div class="spread"><b>${esc(refLabel(v[0], v[1], v[9] || v[1]))}</b>
         <span class="row"><span class="chip">${esc(v[5])}</span>
         <a class="btn small" href="#/read/${v[0]}/${v[1]}">في المصحف</a></span></div>
-      <p class="quran-text">${esc(snippet(v[0], v[1], 320))}</p>
+      <p class="quran-text">${esc(rangeText(v[0], v[1], v[9] || v[1]))}</p>
       <div class="compare-grid">
         <div class="variant-box"><span class="chip gold">حفص عن عاصم (الأساس)</span>
           <p class="quran-text">${esc(v[3])}</p></div>
@@ -1638,6 +1661,8 @@ async function viewQiraat(params) {
           <p class="quran-text">${esc(v[4])}</p></div>
       </div>
       <p class="muted">${esc(v[6])}</p>
+      <p class="muted small"><b>مصدر هذا الفرق:</b> ${esc(v[7] || QIRAAT_SOURCE)} ·
+        <b>حالة مراجعته:</b> ${esc(v[8] || 'غير مسجلة')}</p>
     </article>`).join('')}</div>
     <p class="notice"><b>مصدر الفروق وحالة مراجعتها:</b> ${esc(QIRAAT_SOURCE)}.
       لا صوت بغير حفص عندنا، فلا محاكاة صوتية لرواية أخرى.</p>
@@ -1660,7 +1685,7 @@ function verseRelations(s, a) {
       href: `#/duas?cat=${d[3]}`, why: `لأنها من أدعية ${d[4]}` }); });
   STORIES.forEach((st) => { if (st[5].some(([ss, f, t]) => ss === s && a >= f && a <= t))
     rel.push({ kind: 'قصة', label: st[1], href: `#/stories/${st[0]}`, why: `لأنها من مواضع ${st[1]}` }); });
-  QIRAAT_VARIANTS.forEach((v) => { if (v[0] === s && v[1] === a)
+  QIRAAT_VARIANTS.forEach((v) => { if (v[0] === s && a >= v[1] && a <= (v[9] || v[1]))
     rel.push({ kind: 'قراءات', label: v[2], href: `#/qiraat?verse=${s}:${a}`, why: 'لأن فيها فرق رواية موثقًا عندنا' }); });
   TAJWEED.forEach((l) => { if (l[5].some(([ls, la]) => ls === s && la === a))
     rel.push({ kind: 'تجويد', label: l[1], href: `#/tajweed/${l[0]}`, why: `لأنها مثال في درس ${l[1]}` }); });
@@ -1733,8 +1758,10 @@ async function viewExplore(params) {
   const links = TOPICS.reduce((n, t) => n + t[4].length, 0);
   const [ds, da] = ayahOfDay();
   app.innerHTML = `<h1>الاستكشاف</h1>
-    <p class="muted">${arNum(TOPICS.length)} موضوعًا تحريريًا و${arNum(links)} ربط آية–موضوع راجعناه يدويًا
-      (هدف المواصفة ٢٠٠٠ ربط لم يبلغ بعد — رقم معلن لا مضخم)، وشبكة علاقات لكل آية،
+    <p class="muted">${arNum(TOPICS.length)} موضوعًا تحريريًا و${arNum(links)} ربط آية–موضوع
+      (هدف المواصفة ٢٠٠٠ ربط؛ نواة راجعناها يدويًا ثم توسعة بعلامات لفظية صريحة من
+      نص المصحف نفسه بحد ٥٠ آية للموضوع، ودقة عينة عشوائية ١٠٠ ربط موثقة في
+      تقرير الإصلاح — اجتهاد تنظيمي لا تصنيف شرعي ملزم)، وشبكة علاقات لكل آية،
       ومسارات قراءة موضوعية، وآية اليوم.</p>
     <article class="card ayah-day"><div class="spread"><h2 style="margin:0">آية اليوم</h2>
       <span class="chip gold">سورة ${esc(verseRef(ds, da))}</span></div>
@@ -1885,15 +1912,18 @@ async function viewSources() {
       <p class="lic">Amiri وTajawal برخصة SIL Open Font License 1.1، ملفا الرخصة مع الخطوط في <span dir="ltr">fonts/</span>.</p></article>
     <article class="card source-card"><h3>مادة موجة القرآن التحريرية (من إعدادنا)</h3>
       <p class="lic">مادة تعليمية مبسطة ليست مرجعًا شرعيًا، ولم تراجعها جهة شرعية متخصصة بعد.</p>
-      <p>أدعية القرآن (${arNum(DUAS.length)}): استخراج مرشحات آلي من نص Tanzil نفسه ثم مراجعة يدوية
+      <p>أدعية القرآن (${arNum(DUA_UNIQUE)} دعاءً فريدًا في ${arNum(DUAS.length)} بطاقة تصنيف عبر
+        ٨ تصنيفات، وعرض «الكل» بلا تكرار): استخراج مرشحات آلي من نص Tanzil نفسه ثم مراجعة يدوية
         وتصنيف تحريري — لا مصدر خارجي. قصص القرآن (${arNum(STORIES.length)} قصة مكتملة من هدف ٤٩):
         ملخصات مكتوبة من جديد عندنا ومراجعة مقابل آياتها، بلا صور أنبياء أو ملائكة أو صحابة.
-        التجويد (${arNum(TAJWEED.length)} درسًا): مكتوب من جديد بالرجوع لما استقر في كتب التجويد
+        التجويد (${arNum(TAJWEED.length)} درسًا، أمثلته الـ٤٢ مفحوصة آليًا بوجود اللفظ المقتبس
+        في آيته): مكتوب من جديد بالرجوع لما استقر في كتب التجويد
         دون نقل عبارات معاصر؛ <b>تلوين أحكام التجويد داخل المصحف غير مفعّل</b> لغياب مصدر بيانات
         تلوين موثق الرخصة تحققنا منه. القراءات: ${arNum(QIRAAT_VARIANTS.length)} فرقًا جمعناه يدويًا
-        من كتب التراث (الشاطبية وشراحها والنشر لابن الجزري) ولم يراجعه متخصص قراءات بعد،
-        ولا ندعي سبع قراءات كاملة. الاستكشاف: ${arNum(TOPICS.length)} موضوعًا و${arNum(TOPICS.reduce((n, t) => n + t[4].length, 0))}
-        ربط آية–موضوع تحريريًا (هدف ٢٠٠٠ لم يبلغ بعد). معاني أوسع لكل كلمة غير متاحة:
+        من كتب التراث (الشاطبية وشراحها والنشر لابن الجزري)، لكل فرق مصدره وحالة مراجعته
+        في بطاقته، وبعضها لقراء خارج السبعة معلنًا، ولم يراجعه متخصص قراءات بعد،
+        ولا ندعي سبع قراءات كاملة. الاستكشاف: ${arNum(TOPICS.length)} موضوعًا و${arNum(TOPIC_LINKS)}
+        ربط آية–موضوع (نواة يدوية وتوسعة بعلامات لفظية من النص نفسه، عينة ١٠٠ موثقة). معاني أوسع لكل كلمة غير متاحة:
         لا مصدر مرخّص موثق عندنا، فبقي غريب Quranpedia بتغطيته المعلنة.
         بيانات الصفحات والأجزاء والأحزاب والأرباع وترتيب النزول من ملف بيانات Tanzil (CC BY).</p></article>
     <article class="card source-card"><h3>المتشابهات والبحث</h3>
@@ -1969,3 +1999,5 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* يعمل دون أوفلاين */ }));
 }
 router();
+/* تسخين فهرس البحث في الخمول حتى لا يدفع أول بحث بارد ثمن تحميله */
+(window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadQuran().then(() => loadSearchIdx()).catch(() => {}); });
