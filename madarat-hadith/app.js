@@ -196,7 +196,8 @@ async function viewSearch(params){
   });
   if (!q) return;
   const nq = norm(q), terms = nq.split(' ').filter(Boolean);
-  const [index, narr] = await Promise.all([loadData('search-index'), narrators()]);
+  const [p1, p2, p3, narr] = await Promise.all([loadData('search-index-1'), loadData('search-index-2'), loadData('search-index-3'), narrators()]);
+  const index = p1.concat(p2, p3);
   const t0 = performance.now();
   const hits = [];
   for (const [bi, number, text] of index) {
