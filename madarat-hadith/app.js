@@ -62,18 +62,19 @@ async function viewHome(){
   <div class="stats">
     <div class="stat"><b>${num(m.hadiths)}</b>حديثًا في الكتب الستة</div>
     <div class="stat"><b>${num(m.mentions)}</b>ذكر راوٍ في الأسانيد</div>
-    <div class="stat"><b>${num(m.taqrib_unique)}</b>راويًا في المعجم</div>
+    <div class="stat"><b>${num(m.narrators_mentioned)}</b>راويًا مذكورًا في الأسانيد</div>
     <div class="stat"><b>${num(m.edges)}</b>علاقة شيخ–تلميذ</div>
   </div>
-  <div class="notice"><strong>حدّ الدقة معلن:</strong> الأذكار هنا مُسلَّمة من مصدر مرخّص وعُيّنت هوياتها بمحرك
-  مقاس (تعيين 99.01%، حسم 86.80% على عينة تأكيد بمراجعة شاملة)، وغير المحسوم موسوم «غير محسوم» —
-  وحسم النسائي منفردًا 80.50% دون العتبة. <a href="#/sources">التفاصيل والأرقام</a></div>
+  <div class="notice"><strong>حدّ الدقة معلن:</strong> هويات الرواة هنا تعيين المصدر المرخّص كما هو،
+  لا محركًا من عندنا: اتفق تعيين المصدر مع الهوية اليدوية في 87.94% من أذكار عينة تأكيد بمراجعة شاملة،
+  وغير المحسوم في البيانات كلها 786 ذكرًا (0.39%) موسوم «غير محسوم».
+  <a href="#/sources">التفاصيل والأرقام وحدودها</a></div>
   <h2>الكتب الستة</h2>
   <div class="grid">
     ${m.books.map(b=>`<a class="card book-card" href="#/book/${b.id}">
       <h3>${esc(b.title)}</h3>
       <span class="chip">${num(b.count)} حديثًا</span> <span class="chip">${num(b.kutub)} كتابًا</span>
-      ${b.gradings?`<span class="chip gold">${num(b.gradings)} حكمًا منسوبًا</span>`:'<span class="chip">لا أحكام في المصدر</span>'}
+      ${b.gradings?`<span class="chip gold">${num(b.gradings)} حكمًا للترمذي</span>`:'<span class="chip">لا أحكام متاحة مرخّصة</span>'}
     </a>`).join('')}
   </div>
   <h2>استكشف</h2>
@@ -97,7 +98,7 @@ async function viewBooks(){
   <div class="grid">${m.books.map(b=>`<a class="card book-card" href="#/book/${b.id}">
     <h3>${esc(b.title)}</h3>
     <p class="muted small">${num(b.count)} حديثًا · ${num(b.kutub)} كتابًا · ${num(b.mentions)} ذكر راوٍ · غير محسوم ${num(b.unresolved)}</p>
-    ${b.gradings?`<span class="chip gold">أحكام منسوبة: ${num(b.gradings)}</span>`:'<span class="chip">لا أحكام متاحة في المصدر المرخّص</span>'}
+    ${b.gradings?`<span class="chip gold">أحكام الترمذي: ${num(b.gradings)}</span>`:'<span class="chip">لا أحكام متاحة مرخّصة</span>'}
   </a>`).join('')}</div>${foot()}`;
 }
 
@@ -119,8 +120,8 @@ async function viewBook(id, params){
     ${data.kutub.map(([n,t])=>`<option value="${n}" ${String(n)===kitab?'selected':''}>${esc(t||('كتاب '+n))}</option>`).join('')}
   </select>
   <div style="margin-top:1rem">
-  ${slice.map(h=>`<a class="list-item" href="#/hadith/${id}/${h[0]}">
-    <span class="chip">${esc(book.short)} ${num(h[0])}</span>
+  ${slice.map(h=>`<a class="list-item" href="#/hadith/${id}/${encodeURIComponent(h[10])}">
+    <span class="chip">${esc(book.short)} ${h[0]!=null?num(h[0]):esc(h[10])}</span>
     ${h[2]?`<span class="chip">${esc(h[2])}</span>`:''}
     <div class="taraf">${esc(h[9] || h[4].slice(0,120))}…</div>
     <span class="muted small">${num(h[6].length)} راويًا في السند${h[6].some(n=>!n[1])?' · فيه غير محسوم':''}</span>
@@ -140,7 +141,7 @@ async function viewBook(id, params){
 async function viewHadith(id, number){
   const book = bookById(id); if (!book) return viewBooks();
   const [data, narr] = await Promise.all([loadData('book-' + id), narrators()]);
-  const h = data.hadiths.find(x => String(x[0]) === String(number));
+  const h = data.hadiths.find(x => String(x[10]) === decodeURIComponent(String(number)));
   if (!h) { app.innerHTML = `<div class="empty">لم يُعثر على الحديث ${esc(number)} في ${esc(book.title)}.</div>`; return; }
   const kutubMap = new Map(data.kutub);
   const chain = h[6].map(([name, key], i) => {
@@ -156,14 +157,14 @@ async function viewHadith(id, number){
       ${n.name && norm(n.name)!==norm(name)?`<div class="muted small">المعجم: ${esc(n.name)}</div>`:''}
     </li>`;
   }).join('');
-  app.innerHTML = `<p><a href="#/book/${id}">${esc(book.title)}</a> ← حديث ${num(h[0])}</p>
-  <h1>${esc(book.title)} — ${num(h[0])}</h1>
+  app.innerHTML = `<p><a href="#/book/${id}">${esc(book.title)}</a> ← حديث ${h[0]!=null?num(h[0]):esc(h[10])}</p>
+  <h1>${esc(book.title)} — ${h[0]!=null?num(h[0]):esc(h[10])}</h1>
   <p class="row"><span class="chip">${esc(kutubMap.get(h[1]) || '')}</span>
   ${h[2]?`<span class="chip">${esc(h[2])}</span>`:''}</p>
   <section class="card"><h2>المتن</h2>
     <p class="hadith-text">${esc(h[4] || '— لا متن منفصل في المصدر لهذا السجل؛ النص الكامل أسفله —')}</p>
     ${h[7].length?`<p>${h[7].map(([by,t])=>`<span class="chip gold">حكم منسوب إلى ${esc(by)}: ${esc(t)}</span>`).join(' ')}</p>
-    <p class="muted small">الحكم منسوب لقائله كما في طبعة الكتاب، لا حكمًا بصوت التطبيق.</p>`
+    <p class="muted small">حكم الترمذي في جامعه، منسوبًا لقائله لا حكمًا بصوت التطبيق.</p>`
     :'<p class="muted small">لا حكم متاحًا لهذا الحديث في المصدر المرخّص (الأحكام الحديثة/المجهولة المصدر مستبعدة رخصةً).</p>'}
   </section>
   <section class="card"><h2>السند — ${num(h[6].length)} حلقة</h2>
@@ -172,8 +173,8 @@ async function viewHadith(id, number){
     <h3>نص السند كما ورد</h3><p class="hadith-text" style="font-size:1.2rem">${esc(h[3] || '—')}</p>
   </section>
   ${h[8].length?`<section class="card"><h2>روايات موازية في الستة</h2>
-    <p class="row">${h[8].map(([sb,sn])=>`<a class="btn small" href="#/hadith/${sb}/${esc(sn.split('.')[0])}">${esc(bookById(sb)?.short||sb)} ${esc(sn)}</a>`).join('')}</p>
-    <p class="muted small">روابط التوازي من بيانات المشروع المرخصة.</p></section>`:''}
+    <p class="row">${h[8].map(([sb,sn])=>`<a class="btn small" href="#/hadith/${sb}/${encodeURIComponent(sn)}">${esc(bookById(sb)?.short||sb)} ${esc(sn)}</a>`).join('')}</p>
+    <p class="muted small">روابط التوازي من بيانات المشروع المرخصة${h[11]>h[8].length?` — يُعرض ${num(h[8].length)} من ${num(h[11])} رواية موازية في الستة`:''}.</p></section>`:''}
   <details class="card"><summary>النص الكامل كما في المصدر</summary>
     <p class="hadith-text" style="font-size:1.2rem">${esc(h[5])}</p></details>
   <p class="muted small">النص: ${esc(book.title)} من بيانات مشروع open-hadith-data (نص تراثي ملك عام، بنية السجل CC BY 4.0).</p>
@@ -200,13 +201,14 @@ async function viewSearch(params){
   const index = p1.concat(p2, p3);
   const t0 = performance.now();
   const hits = [];
-  for (const [bi, number, text] of index) {
-    if (terms.every(t => text.includes(t))) hits.push([bi, number]);
+  for (const [bi, uid, number, text] of index) {
+    if (terms.every(t => text.includes(t))) hits.push([bi, uid, number]);
     if (hits.length >= 500) break;
   }
-  const narrHits = Object.entries(narr)
+  const narrAll = Object.entries(narr)
     .filter(([, n]) => terms.every(t => norm(n.name + ' ' + (n.kunya||'') + ' ' + n.forms.join(' ')).includes(t)))
-    .sort((a,b) => b[1].mentions - a[1].mentions).slice(0, 30);
+    .sort((a,b) => b[1].mentions - a[1].mentions);
+  const narrHits = narrAll.slice(0, 30);
   const bookHits = BOOKS.filter(b => terms.every(t => norm(b.title).includes(t)));
   const ms = Math.round(performance.now() - t0);
   // جلب أطراف الأحاديث الأولى للعرض
@@ -214,17 +216,17 @@ async function viewSearch(params){
   const bookData = {};
   for (const [bi] of shown) if (!bookData[bi]) bookData[bi] = await loadData('book-' + BOOKS[bi].id);
   $('#search-out').innerHTML = `
-    <p class="muted">«${esc(q)}»: ${num(hits.length)}${hits.length>=500?'+':''} حديثًا · ${num(narrHits.length)} راويًا · ${num(bookHits.length)} كتابًا (${num(ms)}ms)</p>
+    <p class="muted">«${esc(q)}»: ${num(hits.length)}${hits.length>=500?'+':''} حديثًا · ${num(narrAll.length)} راويًا · ${num(bookHits.length)} كتابًا (${num(ms)}ms)</p>
     ${bookHits.length?`<h2>كتب</h2><p class="row">${bookHits.map(b=>`<a class="btn" href="#/book/${b.id}">${esc(b.title)}</a>`).join('')}</p>`:''}
     ${narrHits.length?`<h2>رواة</h2>${narrHits.map(([id,n])=>`<a class="list-item" href="#/narrator/${id}">
       <strong>${esc(n.name)}</strong> ${n.kunya?`<span class="chip">${esc(n.kunya)}</span>`:''}
       ${n.grade?`<span class="chip">${esc(n.grade)}</span>`:''}
       <span class="muted small">ذُكر ${num(n.mentions)} مرة</span></a>`).join('')}`:''}
     <h2>أحاديث</h2>
-    ${shown.map(([bi, number]) => {
-      const h = bookData[bi].hadiths.find(x => x[0] === number);
-      return `<a class="list-item" href="#/hadith/${BOOKS[bi].id}/${number}">
-        <span class="chip">${esc(BOOKS[bi].short)} ${num(number)}</span>
+    ${shown.map(([bi, uid, number]) => {
+      const h = bookData[bi].hadiths.find(x => x[10] === uid);
+      return `<a class="list-item" href="#/hadith/${BOOKS[bi].id}/${encodeURIComponent(uid)}">
+        <span class="chip">${esc(BOOKS[bi].short)} ${number!=null?num(number):esc(uid)}</span>
         <div class="taraf">${esc(h ? (h[9] || h[4].slice(0,120)) : '')}…</div></a>`;
     }).join('') || '<div class="empty">لا نتائج في المتون والأسانيد.</div>'}
     ${hits.length>40?`<p class="muted">يُعرض أول 40 من ${num(hits.length)}؛ ضيّق كلمات البحث.</p>`:''}`;
@@ -287,10 +289,10 @@ async function viewNarrator(id){
     <p class="hadith-text" style="font-size:1.25rem">${esc(n.bio)}</p>
     <p class="muted small">النص: تقريب التهذيب لابن حجر (تراث ملك عام) عبر معجم open-hadith-data.</p></section>`:''}
   <p class="row"><a class="btn primary" href="#/network/${id}">✦ شبكته التفاعلية</a></p>
-  ${n.teachers.length?`<section class="card"><h2>شيوخه (الأكثر رواية عنهم)</h2><p class="row">${chipList(n.teachers)}</p></section>`:''}
-  ${n.students.length?`<section class="card"><h2>تلاميذه (الأكثر رواية عنه)</h2><p class="row">${chipList(n.students)}</p></section>`:''}
+  ${n.teachers.length?`<section class="card"><h2>شيوخه (الأكثر رواية عنهم)</h2><p class="row">${chipList(n.teachers)}</p>${n.nteachers>n.teachers.length?`<p class="muted small">يُعرض ${num(n.teachers.length)} من ${num(n.nteachers)} شيخًا.</p>`:''}</section>`:''}
+  ${n.students.length?`<section class="card"><h2>تلاميذه (الأكثر رواية عنه)</h2><p class="row">${chipList(n.students)}</p>${n.nstudents>n.students.length?`<p class="muted small">يُعرض ${num(n.students.length)} من ${num(n.nstudents)} تلميذًا.</p>`:''}</section>`:''}
   <section class="card"><h2>أحاديثه في الستة (${num(myRefs.length)})</h2>
-    <p class="row">${myRefs.slice(0,60).map(([bi,number])=>`<a class="btn small" href="#/hadith/${BOOKS[bi].id}/${number}">${esc(BOOKS[bi].short)} ${num(number)}</a>`).join(' ')}</p>
+    <p class="row">${myRefs.slice(0,60).map(([bi,uid,number])=>`<a class="btn small" href="#/hadith/${BOOKS[bi].id}/${encodeURIComponent(uid)}">${esc(BOOKS[bi].short)} ${number!=null?num(number):esc(uid)}</a>`).join(' ')}</p>
     ${myRefs.length>60?`<p class="muted small">يُعرض أول 60؛ الباقي عبر البحث باسمه.</p>`:''}
   </section>${foot()}`;
 }
@@ -424,13 +426,19 @@ async function viewSources(){
   </ul></section>
   <section class="card"><h2>حدّ الادعاء — اقرأه قبل أن تثق برقم</h2>
   <ul>
-    <li>الأذكار هنا <strong>مُسلَّمة مقسّمة ومرتبة من المصدر المرخّص</strong>، وعُيّنت هوياتها بمحرك قيود.
-      هذا <strong>تعيين هوية أذكار مصدر مرخّص، لا استخراج مستقل من النص الخام</strong>.</li>
-    <li>القياس على عينة تأكيد خامسة مستقلة (300 حديث، 50/كتاب) بمراجعة شاملة يدوية مختومة قبل المحرك:
-      <strong>دقة التعيين 99.01%</strong> (1,504/1,519)، <strong>نسبة الحسم 86.80%</strong> (1,519/1,750)،
-      فصل السند/المتن حدّيًا 98.85% وتامًا 66.79% (يُنشران معًا)، وغير المحسوم في العينة 13.20%.</li>
-    <li><strong>إنذار النسائي:</strong> حسمه منفردًا <strong>80.50%</strong> (256/318) دون عتبة 85%،
-      قائم عبر الجولات. وتحفظا تمثيل: أبو داود 37 حديثًا متحققًا من 50 في العينة، والعينة من مجمّع مصفّى
+    <li>الأذكار وهوياتها هنا <strong>مُسلَّمة مقسّمة ومرتبة ومعيّنة من المصدر المرخّص كما هي</strong>؛
+      لم نشغّل محرك حسم خاصًا بنا في هذا الإصدار. هذا
+      <strong>تعيين هوية أذكار مصدر مرخّص، لا استخراج مستقل من النص الخام ولا حسم آلي من عندنا</strong>.</li>
+    <li><strong>قياس تعيين المصدر نفسه:</strong> على عينة تأكيد خامسة مستقلة (300 حديث، 50/كتاب)
+      بحقيقة يدوية بمراجعة شاملة مختومة، اتفق تعيين المصدر مع الهوية اليدوية في
+      <strong>1,539/1,750 ذكرًا (87.94%)</strong>. الفروق موثقة حديثًا حديثًا في ملفات القياس؛
+      هذا هو رقم دقة ما تراه هنا، بحدود العينة أدناه.</li>
+    <li>محرك الحسم الخاص بنا قيست دقته على العينة نفسها (تعيين 99.01% مما حسمه، حسم 86.80%،
+      فصل سند/متن حدّيًا 98.85% وتامًا 66.79%) لكنه <strong>لم يُشغَّل في هذا الإصدار</strong>،
+      فلا تُنسب أرقامه لهذا المنتج. <strong>إنذار النسائي</strong> يخص ذلك المحرك:
+      حسمه للنسائي منفردًا 80.50% (256/318) دون عتبة 85%؛ أما غير المحسوم في النسائي المشحون
+      فهو 72 ذكرًا من 35,689 (0.20%) بتعيين المصدر.</li>
+    <li>تحفظا تمثيل العينة: أبو داود 37 حديثًا متحققًا من 50، والعينة من مجمّع مصفّى
       لا تمثل الكتب الستة كاملة.</li>
     <li>استخراج الأذكار من النص الخام اختُبر في ثلاث جولات وأخفق دون العتبات
       (أفضل استدعاء 93.63% مقابل عتبة 98%)، فلم يُبنَ عليه شيء هنا.</li>
@@ -438,11 +446,11 @@ async function viewSources(){
       موسوم «غير محسوم» في السند ولا يُخمَّن أبدًا.</li>
   </ul></section>
   <section class="card"><h2>الأحكام على الأحاديث</h2>
-  <p>المتاح في المصدر بعد استبعاد غير المرخّص: <strong>${num(m.gradings_kept)} حكمًا منسوبًا في ثلاثة كتب فقط</strong>
-  (أبو داود ${num(m.books[2].gradings)}، الترمذي ${num(m.books[3].gradings)}، ابن ماجه ${num(m.books[5].gradings)})،
-  و<strong>صفر للبخاري ومسلم والنسائي</strong>. تُعرض الأحكام منسوبة لقائليها كما في طبعة الكتاب، لا بصوت التطبيق.
+  <p>المتاح بعد استبعاد غير المرخّص: <strong>${num(m.gradings_kept)} حكمًا للترمذي في جامعه فقط</strong>،
+  كلام مؤلف متقدم منسوبًا لقائله لا بصوت التطبيق، و<strong>صفر لبقية الكتب الخمسة</strong>.
   المستبعد رخصةً ولم يدخل البناء: أحكام <span dir="ltr">external-db</span> (${num(m.gradings_excluded.gradings_excluded_external_db||0)} في ملفات الكتب الستة)،
   وأحكام <span dir="ltr">albani-works</span> (${num(m.gradings_excluded.gradings_excluded_albani_works||0)})،
+  وأحكام الألباني الحديثة في طبعتي أبي داود وابن ماجه (${num(m.gradings_excluded.gradings_excluded_modern_albani||0)}) لعدم ثبوت أساس رخصة لها،
   والشروح ومجلد <span dir="ltr">external/</span> كليًا.</p></section>
   <section class="card"><h2>تنبيه</h2>
   <p>مدارات الحديث أداة بحث وتعليم مجانية، ليست مرجع إفتاء ولا بديلًا عن أهل الاختصاص،
