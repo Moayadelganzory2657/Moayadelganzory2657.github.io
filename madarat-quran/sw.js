@@ -2,7 +2,7 @@
    التخزين المسبق عند أول تحميل: الهيكل + نواة القراءة/البحث/المتشابهات فقط.
    الثقيل كسول فعلًا عند الطلب: ملف QAC الأصلي، معاني الكلمات، وملف سورة
    واحدة من التفسير النشط — وتُخزَّن بعد أول جلب لتعمل أوفلاين بعدها. */
-const VERSION = 'madarat-quran-v5';
+const VERSION = 'madarat-quran-v6';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './content.js', './manifest.webmanifest',
   './icons/icon.svg', './vendor/ts-fsrs/index.mjs', './vendor/ts-fsrs/constants-BFd8TK4z.mjs',
